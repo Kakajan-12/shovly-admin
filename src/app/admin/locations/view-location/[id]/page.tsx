@@ -5,18 +5,23 @@ import axios, { AxiosError } from 'axios';
 import Sidebar from "@/Components/Sidebar";
 import TokenTimer from "@/Components/TokenTimer";
 import { Menu, Transition } from '@headlessui/react';
-import {
-    ChevronDownIcon,
-    PencilIcon,
-    TrashIcon,
-} from '@heroicons/react/16/solid';;
+import { ChevronDownIcon, PencilIcon, TrashIcon } from '@heroicons/react/16/solid';
 
 type LocationData = {
     id: number;
-    location_tk: string;
-    location_en: string;
-    location_ru: string;
+    location_tk: string; location_en: string; location_ru: string;
+    location_ja: string; location_ko: string; location_zh: string; location_ar: string;
 };
+
+const LANGS = [
+    { key: 'tk', label: 'Turkmen' },
+    { key: 'en', label: 'English' },
+    { key: 'ru', label: 'Russian' },
+    { key: 'ja', label: 'Japanese' },
+    { key: 'ko', label: 'Korean' },
+    { key: 'zh', label: 'Chinese' },
+    { key: 'ar', label: 'Arabic' },
+];
 
 const ViewLocation = () => {
     const { id } = useParams();
@@ -31,23 +36,15 @@ const ViewLocation = () => {
             try {
                 const token = localStorage.getItem('auth_token');
                 const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/contact-location/${id}`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
+                    headers: { Authorization: `Bearer ${token}` },
                 });
-                console.log("Полученные данные:", response.data); // ← проверка
                 setData(response.data[0]);
             } catch (err) {
                 const axiosError = err as AxiosError;
-                console.error(axiosError);
                 setError("Ошибка при получении данных");
-
-                if (axios.isAxiosError(axiosError) && axiosError.response?.status === 401) {
-                    router.push("/");
-                }
+                if (axios.isAxiosError(axiosError) && axiosError.response?.status === 401) router.push("/");
             }
         };
-
         if (id) fetchData();
     }, [id, router]);
 
@@ -56,15 +53,12 @@ const ViewLocation = () => {
         try {
             const token = localStorage.getItem('auth_token');
             await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/api/contact-location/${id}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                headers: { Authorization: `Bearer ${token}` },
             });
-            setIsDeleting(false);
-            setShowModal(false);
             router.push('/admin/locations');
         } catch (err) {
-            console.error("Ошибка при удалении:", err);
+            console.error(err);
+        } finally {
             setIsDeleting(false);
             setShowModal(false);
         }
@@ -83,10 +77,8 @@ const ViewLocation = () => {
                         <h2 className="text-2xl font-bold mb-4">View Location</h2>
                         <Menu as="div" className="relative inline-block text-left">
                             <Menu.Button className="inline-flex items-center gap-2 rounded-md bg-gray-800 py-1.5 px-3 text-sm font-semibold text-white shadow-inner hover:bg-gray-700 focus:outline-none cursor-pointer">
-                                Options
-                                <ChevronDownIcon className="w-4 h-4 fill-white/60" />
+                                Options <ChevronDownIcon className="w-4 h-4 fill-white/60" />
                             </Menu.Button>
-
                             <Transition
                                 as={Fragment}
                                 enter="transition ease-out duration-100"
@@ -102,12 +94,9 @@ const ViewLocation = () => {
                                             {({ active }) => (
                                                 <button
                                                     onClick={() => router.push(`/admin/locations/edit-location/${id}`)}
-                                                    className={`${
-                                                        active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'
-                                                    } group flex w-full items-center px-4 py-2 text-sm cursor-pointer`}
+                                                    className={`${active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'} group flex w-full items-center px-4 py-2 text-sm cursor-pointer`}
                                                 >
-                                                    <PencilIcon className="w-4 h-4 mr-2 text-gray-400" />
-                                                    Edit
+                                                    <PencilIcon className="w-4 h-4 mr-2 text-gray-400" /> Edit
                                                 </button>
                                             )}
                                         </Menu.Item>
@@ -116,12 +105,9 @@ const ViewLocation = () => {
                                             {({ active }) => (
                                                 <button
                                                     onClick={() => setShowModal(true)}
-                                                    className={`${
-                                                        active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'
-                                                    } group flex w-full items-center px-4 py-2 text-sm cursor-pointer`}
+                                                    className={`${active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'} group flex w-full items-center px-4 py-2 text-sm cursor-pointer`}
                                                 >
-                                                    <TrashIcon className="w-4 h-4 mr-2 text-gray-400" />
-                                                    Delete
+                                                    <TrashIcon className="w-4 h-4 mr-2 text-gray-400" /> Delete
                                                 </button>
                                             )}
                                         </Menu.Item>
@@ -131,32 +117,18 @@ const ViewLocation = () => {
                         </Menu>
                     </div>
 
-                    <div className="bg-white p-4 rounded-md border-gray-200 flex">
-                        <div className="space-y-2 ml-4">
-                            <div className="mb-10">
-                                <div className="font-bold text-lg mb-4">Turkmen</div>
-                                {data.location_tk && (
-                                    <div>
-                                        <div dangerouslySetInnerHTML={{__html: data.location_tk}}/>
+                    <div className="bg-white p-4 rounded-md border-gray-200">
+                        <div className="space-y-6 divide-y divide-gray-100">
+                            {LANGS.map(({ key, label }) => {
+                                const value = data[`location_${key}` as keyof LocationData];
+                                if (!value) return null;
+                                return (
+                                    <div key={key} className="pt-4 first:pt-0">
+                                        <div className="font-bold text-lg mb-2">{label}</div>
+                                        <div dangerouslySetInnerHTML={{ __html: value as string }} />
                                     </div>
-                                )}
-                            </div>
-                            <div className="mb-10">
-                                <div className="font-bold text-lg mb-4">English</div>
-                                {data.location_en && (
-                                    <div>
-                                        <div dangerouslySetInnerHTML={{ __html: data.location_en }} />
-                                    </div>
-                                )}
-                            </div>
-                            <div className="mb-10">
-                                <div className="font-bold text-lg mb-4">Russian</div>
-                                {data.location_ru && (
-                                    <div>
-                                        <div dangerouslySetInnerHTML={{ __html: data.location_ru }} />
-                                    </div>
-                                )}
-                            </div>
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
@@ -164,21 +136,13 @@ const ViewLocation = () => {
                 {showModal && (
                     <div className="fixed inset-0 flex items-center justify-center bg-opacity-50 z-50">
                         <div className="bg-white p-6 rounded shadow-md w-96">
-                            <h2 className="text-lg font-bold mb-4">Remove location</h2>
+                            <h2 className="text-lg font-bold mb-4">Remove Location</h2>
                             <p className="mb-6">Are you sure you want to delete this location?</p>
                             <div className="flex justify-end space-x-4">
-                                <button
-                                    className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
-                                    onClick={() => setShowModal(false)}
-                                    disabled={isDeleting}
-                                >
+                                <button className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400" onClick={() => setShowModal(false)} disabled={isDeleting}>
                                     Cancel
                                 </button>
-                                <button
-                                    className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600"
-                                    onClick={handleDelete}
-                                    disabled={isDeleting}
-                                >
+                                <button className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600" onClick={handleDelete} disabled={isDeleting}>
                                     {isDeleting ? 'Deleting...' : 'Delete'}
                                 </button>
                             </div>

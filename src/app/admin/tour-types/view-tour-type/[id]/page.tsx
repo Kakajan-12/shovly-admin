@@ -5,22 +5,27 @@ import axios, { AxiosError } from 'axios';
 import Sidebar from "@/Components/Sidebar";
 import TokenTimer from "@/Components/TokenTimer";
 import { Menu, Transition } from '@headlessui/react';
-import {
-    ChevronDownIcon,
-    PencilIcon,
-    TrashIcon,
-} from '@heroicons/react/16/solid';
+import { ChevronDownIcon, PencilIcon, TrashIcon } from '@heroicons/react/16/solid';
 
-type NewsCategory = {
+type TourType = {
     id: string;
-    type_tk: string;
-    type_en: string;
-    type_ru: string;
+    type_tk: string; type_en: string; type_ru: string;
+    type_ja: string; type_ko: string; type_zh: string; type_ar: string;
 };
+
+const LANGS = [
+    { key: 'tk', label: 'Turkmen' },
+    { key: 'en', label: 'English' },
+    { key: 'ru', label: 'Russian' },
+    { key: 'ja', label: 'Japanese' },
+    { key: 'ko', label: 'Korean' },
+    { key: 'zh', label: 'Chinese' },
+    { key: 'ar', label: 'Arabic' },
+];
 
 const ViewTourType = () => {
     const { id } = useParams();
-    const [data, setData] = useState<NewsCategory | null>(null); // ✅ Тип указан
+    const [data, setData] = useState<TourType | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [showModal, setShowModal] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -31,23 +36,15 @@ const ViewTourType = () => {
             try {
                 const token = localStorage.getItem('auth_token');
                 const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/tour-types/${id}`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
+                    headers: { Authorization: `Bearer ${token}` },
                 });
-                console.log("Полученные данные:", response.data);
                 setData(response.data[0]);
             } catch (err) {
                 const axiosError = err as AxiosError;
-                console.error(axiosError);
                 setError("Ошибка при получении данных");
-
-                if (axios.isAxiosError(axiosError) && axiosError.response?.status === 401) {
-                    router.push("/");
-                }
+                if (axios.isAxiosError(axiosError) && axiosError.response?.status === 401) router.push("/");
             }
         };
-
         if (id) fetchData();
     }, [id, router]);
 
@@ -56,15 +53,12 @@ const ViewTourType = () => {
         try {
             const token = localStorage.getItem('auth_token');
             await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/api/tour-types/${id}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                headers: { Authorization: `Bearer ${token}` },
             });
-            setIsDeleting(false);
-            setShowModal(false);
             router.push('/admin/tour-types');
         } catch (err) {
-            console.error("Ошибка при удалении:", err);
+            console.error(err);
+        } finally {
             setIsDeleting(false);
             setShowModal(false);
         }
@@ -80,48 +74,30 @@ const ViewTourType = () => {
                 <TokenTimer />
                 <div className="mt-8">
                     <div className="w-full flex justify-between">
-                        <h2 className="text-2xl font-bold mb-4">View Tour Types</h2>
+                        <h2 className="text-2xl font-bold mb-4">View Tour Type</h2>
                         <Menu as="div" className="relative inline-block text-left">
                             <Menu.Button className="inline-flex items-center gap-2 rounded-md bg-gray-800 py-1.5 px-3 text-sm font-semibold text-white shadow-inner hover:bg-gray-700 focus:outline-none cursor-pointer">
-                                Options
-                                <ChevronDownIcon className="w-4 h-4 fill-white/60" />
+                                Options <ChevronDownIcon className="w-4 h-4 fill-white/60" />
                             </Menu.Button>
-
                             <Transition
                                 as={Fragment}
-                                enter="transition ease-out duration-100"
-                                enterFrom="transform opacity-0 scale-95"
-                                enterTo="transform opacity-100 scale-100"
-                                leave="transition ease-in duration-75"
-                                leaveFrom="transform opacity-100 scale-100"
-                                leaveTo="transform opacity-0 scale-95"
+                                enter="transition ease-out duration-100" enterFrom="transform opacity-0 scale-95" enterTo="transform opacity-100 scale-100"
+                                leave="transition ease-in duration-75" leaveFrom="transform opacity-100 scale-100" leaveTo="transform opacity-0 scale-95"
                             >
                                 <Menu.Items className="absolute right-0 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
                                     <div className="py-1">
                                         <Menu.Item>
                                             {({ active }) => (
-                                                <button
-                                                    onClick={() => router.push(`/admin/tour-types/edit-tour-type/${id}`)}
-                                                    className={`${
-                                                        active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'
-                                                    } group flex w-full items-center px-4 py-2 text-sm cursor-pointer`}
-                                                >
-                                                    <PencilIcon className="w-4 h-4 mr-2 text-gray-400" />
-                                                    Edit
+                                                <button onClick={() => router.push(`/admin/tour-types/edit-tour-type/${id}`)} className={`${active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'} group flex w-full items-center px-4 py-2 text-sm cursor-pointer`}>
+                                                    <PencilIcon className="w-4 h-4 mr-2 text-gray-400" /> Edit
                                                 </button>
                                             )}
                                         </Menu.Item>
                                         <div className="border-t border-gray-100"></div>
                                         <Menu.Item>
                                             {({ active }) => (
-                                                <button
-                                                    onClick={() => setShowModal(true)}
-                                                    className={`${
-                                                        active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'
-                                                    } group flex w-full items-center px-4 py-2 text-sm cursor-pointer`}
-                                                >
-                                                    <TrashIcon className="w-4 h-4 mr-2 text-gray-400" />
-                                                    Delete
+                                                <button onClick={() => setShowModal(true)} className={`${active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'} group flex w-full items-center px-4 py-2 text-sm cursor-pointer`}>
+                                                    <TrashIcon className="w-4 h-4 mr-2 text-gray-400" /> Delete
                                                 </button>
                                             )}
                                         </Menu.Item>
@@ -131,35 +107,18 @@ const ViewTourType = () => {
                         </Menu>
                     </div>
 
-                    <div className="bg-white p-4 rounded-md border-gray-200 flex">
-                        <div className="space-y-2 ml-4">
-                            <div className="mb-10">
-                                <div className="font-bold text-lg mb-4">Turkmen</div>
-                                {data.type_tk && (
-                                    <div>
-                                        <strong>Type:</strong>
-                                        <div dangerouslySetInnerHTML={{ __html: data.type_tk }} />
+                    <div className="bg-white p-4 rounded-md border-gray-200">
+                        <div className="space-y-6 divide-y divide-gray-100">
+                            {LANGS.map(({ key, label }) => {
+                                const value = data[`type_${key}` as keyof TourType];
+                                if (!value) return null;
+                                return (
+                                    <div key={key} className="pt-4 first:pt-0">
+                                        <div className="font-bold text-lg mb-2">{label}</div>
+                                        <div><strong>Type:</strong> <span>{value}</span></div>
                                     </div>
-                                )}
-                            </div>
-                            <div className="mb-10">
-                                <div className="font-bold text-lg mb-4">English</div>
-                                {data.type_en && (
-                                    <div>
-                                        <strong>Type:</strong>
-                                        <div dangerouslySetInnerHTML={{ __html: data.type_en }} />
-                                    </div>
-                                )}
-                            </div>
-                            <div className="mb-10">
-                                <div className="font-bold text-lg mb-4">Russian</div>
-                                {data.type_ru && (
-                                    <div>
-                                        <strong>Type:</strong>
-                                        <div dangerouslySetInnerHTML={{ __html: data.type_ru }} />
-                                    </div>
-                                )}
-                            </div>
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
@@ -167,21 +126,11 @@ const ViewTourType = () => {
                 {showModal && (
                     <div className="fixed inset-0 flex items-center justify-center bg-opacity-50 z-50">
                         <div className="bg-white p-6 rounded shadow-md w-96">
-                            <h2 className="text-lg font-bold mb-4">Remove tour type</h2>
+                            <h2 className="text-lg font-bold mb-4">Remove Tour Type</h2>
                             <p className="mb-6">Are you sure you want to delete this tour type?</p>
                             <div className="flex justify-end space-x-4">
-                                <button
-                                    className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
-                                    onClick={() => setShowModal(false)}
-                                    disabled={isDeleting}
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600"
-                                    onClick={handleDelete}
-                                    disabled={isDeleting}
-                                >
+                                <button className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400" onClick={() => setShowModal(false)} disabled={isDeleting}>Cancel</button>
+                                <button className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600" onClick={handleDelete} disabled={isDeleting}>
                                     {isDeleting ? 'Deleting...' : 'Delete'}
                                 </button>
                             </div>

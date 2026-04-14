@@ -5,50 +5,42 @@ import { useRouter } from 'next/navigation';
 import Sidebar from '@/Components/Sidebar';
 import TokenTimer from '@/Components/TokenTimer';
 
+const LANGS = [
+    { key: 'tk', label: 'Turkmen' },
+    { key: 'en', label: 'English' },
+    { key: 'ru', label: 'Russian' },
+    { key: 'ja', label: 'Japanese' },
+    { key: 'ko', label: 'Korean' },
+    { key: 'zh', label: 'Chinese' },
+    { key: 'ar', label: 'Arabic' },
+];
+
 const AddHotelLocation = () => {
-    const [location_tk, setLocationTk] = useState('');
-    const [location_en, setLocationEn] = useState('');
-    const [location_ru, setLocationRu] = useState('');
+    const [locations, setLocations] = useState<{ [key: string]: string }>({ tk: '', en: '', ru: '', ja: '', ko: '', zh: '', ar: '' });
     const router = useRouter();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
         const token = localStorage.getItem('auth_token');
-        if (!token) {
-            console.error('Нет токена. Пользователь не авторизован.');
-            return;
-        }
-
-        const payload = {
-            location_tk,
-            location_en,
-            location_ru,
-        };
+        if (!token) return;
 
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/hotel-location`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify(payload),
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({
+                    location_tk: locations.tk, location_en: locations.en, location_ru: locations.ru,
+                    location_ja: locations.ja, location_ko: locations.ko, location_zh: locations.zh, location_ar: locations.ar,
+                }),
             });
 
             if (response.ok) {
-                const data = await response.json();
-                console.log('Категория добавлена!', data);
-                setLocationTk('');
-                setLocationEn('');
-                setLocationRu('');
                 router.push('/admin/hotel-location');
             } else {
-                const errorText = await response.text();
-                console.error('Ошибка при добавлении:', errorText);
+                console.error('Ошибка:', await response.text());
             }
         } catch (error) {
-            console.error('Ошибка запроса', error);
+            console.error('Ошибка запроса:', error);
         }
     };
 
@@ -58,50 +50,24 @@ const AddHotelLocation = () => {
             <div className="flex-1 p-10 ml-62">
                 <TokenTimer />
                 <div className="mt-8">
-                    <form
-                        onSubmit={handleSubmit}
-                        className="w-full mx-auto p-6 border border-gray-300 rounded-lg shadow-lg bg-white"
-                    >
-                        <h2 className="text-2xl font-bold mb-4">Add hotel location</h2>
+                    <form onSubmit={handleSubmit} className="w-full mx-auto p-6 border border-gray-300 rounded-lg shadow-lg bg-white">
+                        <h2 className="text-2xl font-bold mb-4">Add Hotel Location</h2>
 
-                        <div className="mb-4">
-                            <label className="block text-gray-700 font-semibold mb-2">Turkmen:</label>
-                            <input
-                                value={location_tk}
-                                onChange={(e) => setLocationTk(e.target.value)}
-                                type="text"
-                                required
-                                className="border border-gray-300 rounded p-2 w-full"
-                            />
-                        </div>
+                        {LANGS.map(({ key, label }) => (
+                            <div key={key} className="mb-4">
+                                <label className="block text-gray-700 font-semibold mb-2">{label}:</label>
+                                <input
+                                    value={locations[key]}
+                                    onChange={(e) => setLocations(prev => ({ ...prev, [key]: e.target.value }))}
+                                    type="text"
+                                    required={key === 'tk'}
+                                    className="border border-gray-300 rounded p-2 w-full"
+                                />
+                            </div>
+                        ))}
 
-                        <div className="mb-4">
-                            <label className="block text-gray-700 font-semibold mb-2">English:</label>
-                            <input
-                                value={location_en}
-                                onChange={(e) => setLocationEn(e.target.value)}
-                                type="text"
-                                required
-                                className="border border-gray-300 rounded p-2 w-full"
-                            />
-                        </div>
-
-                        <div className="mb-4">
-                            <label className="block text-gray-700 font-semibold mb-2">Russian:</label>
-                            <input
-                                value={location_ru}
-                                onChange={(e) => setLocationRu(e.target.value)}
-                                type="text"
-                                required
-                                className="border border-gray-300 rounded p-2 w-full"
-                            />
-                        </div>
-
-                        <button
-                            type="submit"
-                            className="w-full bg hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-                        >
-                            Add location
+                        <button type="submit" className="w-full bg hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                            Add Location
                         </button>
                     </form>
                 </div>

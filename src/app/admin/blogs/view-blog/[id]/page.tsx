@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, Fragment } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import axios, {AxiosError} from 'axios';
+import axios, { AxiosError } from 'axios';
 import Image from 'next/image';
 import Sidebar from "@/Components/Sidebar";
 import TokenTimer from "@/Components/TokenTimer";
@@ -10,14 +10,22 @@ import { Menu, Transition } from '@headlessui/react';
 import { ChevronDownIcon, PencilIcon, TrashIcon } from '@heroicons/react/16/solid';
 
 interface ServiceData {
-    title_tk: string;
-    title_en: string;
-    title_ru: string;
-    text_tk?: string;
-    text_en?: string;
-    text_ru?: string;
+    title_tk: string; title_en: string; title_ru: string;
+    title_ja?: string; title_ko?: string; title_zh?: string; title_ar?: string;
+    text_tk?: string;  text_en?: string;  text_ru?: string;
+    text_ja?: string;  text_ko?: string;  text_zh?: string;  text_ar?: string;
     image?: string;
 }
+
+const LANGS = [
+    { key: 'tk', label: 'Turkmen' },
+    { key: 'en', label: 'English' },
+    { key: 'ru', label: 'Russian' },
+    { key: 'ja', label: 'Japanese' },
+    { key: 'ko', label: 'Korean' },
+    { key: 'zh', label: 'Chinese' },
+    { key: 'ar', label: 'Arabic' },
+];
 
 const ViewBlog = () => {
     const { id } = useParams();
@@ -32,22 +40,17 @@ const ViewBlog = () => {
             try {
                 const token = localStorage.getItem('auth_token');
                 const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/blogs/${id}`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
+                    headers: { Authorization: `Bearer ${token}` },
                 });
                 setData(response.data[0]);
             } catch (err) {
                 const axiosError = err as AxiosError;
-                console.error(axiosError);
                 setError('Ошибка при получении данных');
-
                 if (axios.isAxiosError(axiosError) && axiosError.response?.status === 401) {
                     router.push('/');
                 }
             }
         };
-
         if (id) fetchData();
     }, [id, router]);
 
@@ -56,15 +59,12 @@ const ViewBlog = () => {
         try {
             const token = localStorage.getItem('auth_token');
             await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/api/blogs/${id}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                headers: { Authorization: `Bearer ${token}` },
             });
-            setIsDeleting(false);
-            setShowModal(false);
             router.push('/admin/blogs');
         } catch (err) {
-            console.error("Error deleting blogs:", err);
+            console.error("Error deleting blog:", err);
+        } finally {
             setIsDeleting(false);
             setShowModal(false);
         }
@@ -80,13 +80,11 @@ const ViewBlog = () => {
                 <TokenTimer />
                 <div className="mt-8">
                     <div className="w-full flex justify-between">
-                        <h2 className="text-2xl font-bold mb-4">View Blogs</h2>
+                        <h2 className="text-2xl font-bold mb-4">View Blog</h2>
                         <Menu as="div" className="relative inline-block text-left">
                             <Menu.Button className="inline-flex items-center gap-2 rounded-md bg-gray-800 py-1.5 px-3 text-sm font-semibold text-white shadow-inner hover:bg-gray-700 focus:outline-none cursor-pointer">
-                                Options
-                                <ChevronDownIcon className="w-4 h-4 fill-white/60" />
+                                Options <ChevronDownIcon className="w-4 h-4 fill-white/60" />
                             </Menu.Button>
-
                             <Transition
                                 as={Fragment}
                                 enter="transition ease-out duration-100"
@@ -104,8 +102,7 @@ const ViewBlog = () => {
                                                     onClick={() => router.push(`/admin/blogs/edit-blog/${id}`)}
                                                     className={`${active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'} group flex w-full items-center px-4 py-2 text-sm cursor-pointer`}
                                                 >
-                                                    <PencilIcon className="w-4 h-4 mr-2 text-gray-400" />
-                                                    Edit
+                                                    <PencilIcon className="w-4 h-4 mr-2 text-gray-400" /> Edit
                                                 </button>
                                             )}
                                         </Menu.Item>
@@ -116,8 +113,7 @@ const ViewBlog = () => {
                                                     onClick={() => setShowModal(true)}
                                                     className={`${active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'} group flex w-full items-center px-4 py-2 text-sm cursor-pointer`}
                                                 >
-                                                    <TrashIcon className="w-4 h-4 mr-2 text-gray-400" />
-                                                    Delete
+                                                    <TrashIcon className="w-4 h-4 mr-2 text-gray-400" /> Delete
                                                 </button>
                                             )}
                                         </Menu.Item>
@@ -135,59 +131,34 @@ const ViewBlog = () => {
                                     alt="Blog image"
                                     width={500}
                                     height={400}
-                                    className="rounded mb-6 w-full" />
+                                    className="rounded mb-6 w-full"
+                                />
                             )}
-
                         </div>
 
                         <div className="space-y-2 ml-4">
-                            <div className="mb-10">
-                                <div className="font-bold text-lg mb-4">Turkmen</div>
-                                {data.title_tk && (
-                                    <div>
-                                        <strong>Title:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.title_tk}}/>
+                            {LANGS.map(({ key, label }) => {
+                                const title = data[`title_${key}` as keyof ServiceData];
+                                const text = data[`text_${key}` as keyof ServiceData];
+                                if (!title && !text) return null;
+                                return (
+                                    <div key={key} className="mb-10">
+                                        <div className="font-bold text-lg mb-4">{label}</div>
+                                        {title && (
+                                            <div>
+                                                <strong>Title:</strong>
+                                                <div dangerouslySetInnerHTML={{ __html: title }} />
+                                            </div>
+                                        )}
+                                        {text && (
+                                            <div>
+                                                <strong>Text:</strong>
+                                                <div dangerouslySetInnerHTML={{ __html: text }} />
+                                            </div>
+                                        )}
                                     </div>
-                                )}
-                                {data.text_tk && (
-                                    <div>
-                                        <strong>Text:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.text_tk}}/>
-                                    </div>
-                                )}
-                            </div>
-                            <div className="mb-10">
-                                <div className="font-bold text-lg mb-4">English</div>
-                                {data.title_en && (
-                                    <div>
-                                        <strong>Title:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.title_en}}/>
-                                    </div>
-                                )}
-
-                                {data.text_en && (
-                                    <div>
-                                        <strong>Text:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.text_en}}/>
-                                    </div>
-                                )}
-                            </div>
-                            <div className="mb-10">
-                                <div className="font-bold text-lg mb-4">Russian</div>
-                                {data.title_ru && (
-                                    <div>
-                                        <strong>Title:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.title_ru}}/>
-                                    </div>
-                                )}
-                                {data.text_ru && (
-                                    <div>
-                                        <strong>Text:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.text_ru}}/>
-                                    </div>
-                                )}
-                            </div>
-
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
@@ -195,21 +166,13 @@ const ViewBlog = () => {
                 {showModal && (
                     <div className="fixed inset-0 flex items-center justify-center bg-opacity-50 z-50">
                         <div className="bg-white p-6 rounded shadow-md w-96">
-                            <h2 className="text-lg font-bold mb-4">Remove Blogs</h2>
+                            <h2 className="text-lg font-bold mb-4">Remove Blog</h2>
                             <p className="mb-6">Are you sure you want to delete this blog?</p>
                             <div className="flex justify-end space-x-4">
-                                <button
-                                    className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
-                                    onClick={() => setShowModal(false)}
-                                    disabled={isDeleting}
-                                >
+                                <button className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400" onClick={() => setShowModal(false)} disabled={isDeleting}>
                                     Cancel
                                 </button>
-                                <button
-                                    className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600"
-                                    onClick={handleDelete}
-                                    disabled={isDeleting}
-                                >
+                                <button className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600" onClick={handleDelete} disabled={isDeleting}>
                                     {isDeleting ? 'Deleting...' : 'Delete'}
                                 </button>
                             </div>

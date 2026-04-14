@@ -6,66 +6,52 @@ import Sidebar from '@/Components/Sidebar';
 import TokenTimer from '@/Components/TokenTimer';
 import TipTapEditor from '@/Components/TipTapEditor';
 
+const LANGS = [
+    { key: 'tk', label: 'Turkmen' },
+    { key: 'en', label: 'English' },
+    { key: 'ru', label: 'Russian' },
+    { key: 'ja', label: 'Japanese' },
+    { key: 'ko', label: 'Korean' },
+    { key: 'zh', label: 'Chinese' },
+    { key: 'ar', label: 'Arabic' },
+];
+
+type LangData = { [key: string]: string };
+
 const AddVisa = () => {
     const [isClient, setIsClient] = useState(false);
-    const [title_tk, setTitleTk] = useState('');
-    const [title_en, setTitleEn] = useState('');
-    const [title_ru, setTitleRu] = useState('');
-    const [text_tk, setTextTk] = useState('');
-    const [text_en, setTextEn] = useState('');
-    const [text_ru, setTextRu] = useState('');
-
+    const [titles, setTitles] = useState<LangData>({ tk: '', en: '', ru: '', ja: '', ko: '', zh: '', ar: '' });
+    const [texts,  setTexts]  = useState<LangData>({ tk: '', en: '', ru: '', ja: '', ko: '', zh: '', ar: '' });
     const router = useRouter();
 
-    useEffect(() => {
-        setIsClient(true);
-    }, []);
+    useEffect(() => { setIsClient(true); }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
         const token = localStorage.getItem('auth_token');
-        if (!token) {
-            console.error('No token. User is not authenticated.');
-            return;
-        }
+        if (!token) return;
 
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/visa`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                 body: JSON.stringify({
-                    title_tk,
-                    text_tk,
-                    title_en,
-                    text_en,
-                    title_ru,
-                    text_ru,
+                    title_tk: titles.tk, title_en: titles.en, title_ru: titles.ru,
+                    title_ja: titles.ja, title_ko: titles.ko, title_zh: titles.zh, title_ar: titles.ar,
+                    text_tk:  texts.tk,  text_en:  texts.en,  text_ru:  texts.ru,
+                    text_ja:  texts.ja,  text_ko:  texts.ko,  text_zh:  texts.zh,  text_ar:  texts.ar,
                 }),
             });
 
             if (response.ok) {
-                const data = await response.json();
-                console.log('data added successfully!', data);
-                setTitleTk('');
-                setTitleEn('');
-                setTitleRu('');
-                setTextTk('');
-                setTextEn('');
-                setTextRu('');
                 router.push('/admin/visa');
             } else {
-                const errorText = await response.text();
-                console.error('Error adding:', errorText);
+                console.error('Error:', await response.text());
             }
         } catch (error) {
             console.error('Request error:', error);
         }
     };
-
 
     return (
         <div className="flex bg-gray-200">
@@ -73,77 +59,43 @@ const AddVisa = () => {
             <div className="flex-1 p-10 ml-62">
                 <TokenTimer />
                 <div className="mt-8">
-                    <form
-                        onSubmit={handleSubmit}
-                        className="w-full mx-auto p-6 border border-gray-300 rounded-lg shadow-lg bg-white"
-                    >
+                    <form onSubmit={handleSubmit} className="w-full mx-auto p-6 border border-gray-300 rounded-lg shadow-lg bg-white">
                         <h2 className="text-2xl font-bold mb-4 text-left">Add New Visa</h2>
 
                         {isClient && (
-                            <>
-                                <div className="tabs tabs-lift">
-                                    <input type="radio" name="my_tabs_3" className="tab" aria-label="Turkmen"
-                                           defaultChecked/>
-                                    <div className="tab-content bg-base-100 border-base-300 p-6">
-                                        <div className="mb-4">
-                                            <label className="block text-gray-700 font-semibold mb-2">Title:</label>
-                                            <TipTapEditor
-                                                content={title_tk}
-                                                onChange={(content) => setTitleTk(content)}
-                                            />
+                            <div className="tabs tabs-lift">
+                                {LANGS.map(({ key, label }, idx) => (
+                                    <>
+                                        <input
+                                            key={`tab-${key}`}
+                                            type="radio"
+                                            name="visa_tabs"
+                                            className="tab"
+                                            aria-label={label}
+                                            defaultChecked={idx === 0}
+                                        />
+                                        <div key={`content-${key}`} className="tab-content bg-base-100 border-base-300 p-6">
+                                            <div className="mb-4">
+                                                <label className="block text-gray-700 font-semibold mb-2">Title:</label>
+                                                <TipTapEditor
+                                                    content={titles[key]}
+                                                    onChange={(content) => setTitles(prev => ({ ...prev, [key]: content }))}
+                                                />
+                                            </div>
+                                            <div className="mb-4">
+                                                <label className="block text-gray-700 font-semibold mb-2">Text:</label>
+                                                <TipTapEditor
+                                                    content={texts[key]}
+                                                    onChange={(content) => setTexts(prev => ({ ...prev, [key]: content }))}
+                                                />
+                                            </div>
                                         </div>
-                                        <div className="mb-4">
-                                            <label className="block text-gray-700 font-semibold mb-2">Text:</label>
-                                            <TipTapEditor
-                                                content={text_tk}
-                                                onChange={(content) => setTextTk(content)}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <input type="radio" name="my_tabs_3" className="tab" aria-label="English" />
-                                    <div className="tab-content bg-base-100 border-base-300 p-6">
-                                        <div className="mb-4">
-                                            <label className="block text-gray-700 font-semibold mb-2">Title:</label>
-                                            <TipTapEditor
-                                                content={title_en}
-                                                onChange={(content) => setTitleEn(content)}
-                                            />
-                                        </div>
-                                        <div className="mb-4">
-                                            <label className="block text-gray-700 font-semibold mb-2">Text:</label>
-                                            <TipTapEditor
-                                                content={text_en}
-                                                onChange={(content) => setTextEn(content)}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <input type="radio" name="my_tabs_3" className="tab" aria-label="Russian" />
-                                    <div className="tab-content bg-base-100 border-base-300 p-6">
-                                        <div className="mb-4">
-                                            <label className="block text-gray-700 font-semibold mb-2">Title:</label>
-                                            <TipTapEditor
-                                                content={title_ru}
-                                                onChange={(content) => setTitleRu(content)}
-                                            />
-                                        </div>
-                                        <div className="mb-4">
-                                            <label className="block text-gray-700 font-semibold mb-2">Text:</label>
-                                            <TipTapEditor
-                                                content={text_ru}
-                                                onChange={(content) => setTextRu(content)}
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            </>
+                                    </>
+                                ))}
+                            </div>
                         )}
 
-                        <button
-                            type="submit"
-                            className="w-full bg hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-150"
-                        >
+                        <button type="submit" className="w-full bg hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-150">
                             Add Visa
                         </button>
                     </form>

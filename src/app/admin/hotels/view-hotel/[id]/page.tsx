@@ -1,26 +1,28 @@
 'use client';
-import React, {useEffect, useState, Fragment} from 'react';
-import {useParams, useRouter} from 'next/navigation';
-import axios, {AxiosError} from 'axios';
+import React, { useEffect, useState, Fragment } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import axios, { AxiosError } from 'axios';
 import Image from 'next/image';
 import Sidebar from '@/Components/Sidebar';
 import TokenTimer from '@/Components/TokenTimer';
-import {Menu, Transition} from '@headlessui/react';
-import {
-    ChevronDownIcon,
-    PencilIcon,
-    TrashIcon,
-} from '@heroicons/react/16/solid';
+import { Menu, Transition } from '@headlessui/react';
+import { ChevronDownIcon, PencilIcon, TrashIcon } from '@heroicons/react/16/solid';
 
-type HotelData = {
-    image?: string;
-    [key: string]: string | undefined;
-};
+type HotelData = { image?: string; [key: string]: string | undefined; };
+
+const LANGS = [
+    { key: 'tk', label: 'Turkmen' },
+    { key: 'en', label: 'English' },
+    { key: 'ru', label: 'Russian' },
+    { key: 'ja', label: 'Japanese' },
+    { key: 'ko', label: 'Korean' },
+    { key: 'zh', label: 'Chinese' },
+    { key: 'ar', label: 'Arabic' },
+];
 
 const ViewHotel = () => {
-    const {id} = useParams();
+    const { id } = useParams();
     const router = useRouter();
-
     const [data, setData] = useState<HotelData | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [showModal, setShowModal] = useState(false);
@@ -31,22 +33,15 @@ const ViewHotel = () => {
             try {
                 const token = localStorage.getItem('auth_token');
                 const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/hotels/${id}`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
+                    headers: { Authorization: `Bearer ${token}` },
                 });
                 setData(response.data);
             } catch (err) {
                 const axiosError = err as AxiosError;
-                console.error(axiosError);
                 setError('Ошибка при получении данных');
-
-                if (axios.isAxiosError(axiosError) && axiosError.response?.status === 401) {
-                    router.push('/');
-                }
+                if (axios.isAxiosError(axiosError) && axiosError.response?.status === 401) router.push('/');
             }
         };
-
         if (id) fetchData();
     }, [id, router]);
 
@@ -55,13 +50,11 @@ const ViewHotel = () => {
         try {
             const token = localStorage.getItem('auth_token');
             await axios.delete(`${process.env.NEXT_PUBLIC_API_URL}/api/hotels/${id}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                headers: { Authorization: `Bearer ${token}` },
             });
             router.push('/admin/hotels');
         } catch (err) {
-            console.error('Ошибка при удалении:', err);
+            console.error(err);
         } finally {
             setIsDeleting(false);
             setShowModal(false);
@@ -73,54 +66,35 @@ const ViewHotel = () => {
 
     return (
         <div className="flex bg-gray-200 min-h-screen">
-            <Sidebar/>
+            <Sidebar />
             <div className="flex-1 p-10 ml-62">
-                <TokenTimer/>
+                <TokenTimer />
                 <div className="mt-8">
                     <div className="flex justify-between items-center mb-4">
                         <h2 className="text-2xl font-bold">View Hotel</h2>
                         <Menu as="div" className="relative inline-block text-left">
-                            <Menu.Button
-                                className="inline-flex items-center gap-2 rounded-md bg-gray-800 py-1.5 px-3 text-sm font-semibold text-white hover:bg-gray-700">
-                                Options
-                                <ChevronDownIcon className="w-4 h-4 fill-white/60"/>
+                            <Menu.Button className="inline-flex items-center gap-2 rounded-md bg-gray-800 py-1.5 px-3 text-sm font-semibold text-white hover:bg-gray-700">
+                                Options <ChevronDownIcon className="w-4 h-4 fill-white/60" />
                             </Menu.Button>
                             <Transition
                                 as={Fragment}
-                                enter="transition ease-out duration-100"
-                                enterFrom="transform opacity-0 scale-95"
-                                enterTo="transform opacity-100 scale-100"
-                                leave="transition ease-in duration-75"
-                                leaveFrom="transform opacity-100 scale-100"
-                                leaveTo="transform opacity-0 scale-95"
+                                enter="transition ease-out duration-100" enterFrom="transform opacity-0 scale-95" enterTo="transform opacity-100 scale-100"
+                                leave="transition ease-in duration-75" leaveFrom="transform opacity-100 scale-100" leaveTo="transform opacity-0 scale-95"
                             >
-                                <Menu.Items
-                                    className="absolute right-0 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 z-50">
+                                <Menu.Items className="absolute right-0 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 z-50">
                                     <div className="py-1">
                                         <Menu.Item>
-                                            {({active}) => (
-                                                <button
-                                                    onClick={() => router.push(`/admin/hotels/edit-hotel/${id}`)}
-                                                    className={`${
-                                                        active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'
-                                                    } group flex items-center w-full px-4 py-2 text-sm`}
-                                                >
-                                                    <PencilIcon className="w-4 h-4 mr-2 text-gray-400"/>
-                                                    Edit
+                                            {({ active }) => (
+                                                <button onClick={() => router.push(`/admin/hotels/edit-hotel/${id}`)} className={`${active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'} group flex items-center w-full px-4 py-2 text-sm`}>
+                                                    <PencilIcon className="w-4 h-4 mr-2 text-gray-400" /> Edit
                                                 </button>
                                             )}
                                         </Menu.Item>
-                                        <div className="border-t border-gray-100"/>
+                                        <div className="border-t border-gray-100" />
                                         <Menu.Item>
-                                            {({active}) => (
-                                                <button
-                                                    onClick={() => setShowModal(true)}
-                                                    className={`${
-                                                        active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'
-                                                    } group flex items-center w-full px-4 py-2 text-sm`}
-                                                >
-                                                    <TrashIcon className="w-4 h-4 mr-2 text-gray-400"/>
-                                                    Delete
+                                            {({ active }) => (
+                                                <button onClick={() => setShowModal(true)} className={`${active ? 'bg-gray-100 text-gray-900' : 'text-gray-700'} group flex items-center w-full px-4 py-2 text-sm`}>
+                                                    <TrashIcon className="w-4 h-4 mr-2 text-gray-400" /> Delete
                                                 </button>
                                             )}
                                         </Menu.Item>
@@ -130,104 +104,50 @@ const ViewHotel = () => {
                         </Menu>
                     </div>
 
-                    <div className="bg-white p-6 rounded-md shadow space-x-6 flex">
-                        <div>
+                    <div className="bg-white p-6 rounded-md shadow flex gap-6">
+                        {/* Left: image + meta */}
+                        <div className="shrink-0 w-72 space-y-4">
                             {data.image && (
-                                <Image
-                                    src={`${process.env.NEXT_PUBLIC_API_URL}/${data.image.replace('\\', '/')}`}
-                                    alt="hotels"
-                                    width={600}
-                                    height={400}
-                                    className="rounded"
-                                />
+                                <Image src={`${process.env.NEXT_PUBLIC_API_URL}/${data.image.replace('\\', '/')}`} alt="hotel" width={600} height={400} className="rounded w-full object-cover" />
                             )}
                             {data.rating && (
-                                <div><strong>Rating:</strong>
-                                    <div dangerouslySetInnerHTML={{__html: data.rating}}/>
-                                </div>
+                                <div><strong>Rating:</strong> <span>{data.rating}</span></div>
                             )}
-                            <div className="space-y-6">
-                                <div>
-                                    <div>
-                                        <strong>Location TM:</strong>
-                                        <p>{data.location_tk}</p>
-                                    </div>
-                                    <div>
-                                        <strong>Location EN:</strong>
-                                        <p>{data.location_en}</p>
-                                    </div>
-                                    <div>
-                                        <strong>Location RU:</strong>
-                                        <p>{data.location_ru}</p>
-                                    </div>
-                                </div>
+                            <div>
+                                <strong>Location:</strong>
+                                {LANGS.slice(0, 3).map(({ key, label }) => {
+                                    const loc = data[`location_${key}`];
+                                    return loc ? <p key={key} className="text-sm text-gray-600">{loc} ({label})</p> : null;
+                                })}
                             </div>
                         </div>
 
-                        <div className="flex-1 space-y-10 divide-y-1">
-                            <div>
-                                <div className="font-bold text-lg mb-2">Turkmen</div>
-                                {data.title_tk && (
-                                    <div><strong>Title:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.title_tk}}/>
+                        {/* Right: lang sections */}
+                        <div className="flex-1 space-y-6 divide-y divide-gray-100">
+                            {LANGS.map(({ key, label }) => {
+                                const title = data[`title_${key}`];
+                                const text = data[`text_${key}`];
+                                if (!title && !text) return null;
+                                return (
+                                    <div key={key} className="pt-4 first:pt-0">
+                                        <div className="font-bold text-lg mb-2">{label}</div>
+                                        {title && <div className="mb-1"><strong>Title:</strong><div dangerouslySetInnerHTML={{ __html: title }} /></div>}
+                                        {text && <div><strong>Text:</strong><div dangerouslySetInnerHTML={{ __html: text }} /></div>}
                                     </div>
-                                )}
-                                {data.text_tk && (
-                                    <div><strong>Text:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.text_tk}}/>
-                                    </div>
-                                )}
-                            </div>
-                            <div>
-                                <div className="font-bold text-lg mb-2">English</div>
-                                {data.title_en && (
-                                    <div><strong>Title:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.title_en}}/>
-                                    </div>
-                                )}
-                                {data.text_en && (
-                                    <div><strong>Text:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.text_en}}/>
-                                    </div>
-                                )}
-
-                            </div>
-                            <div>
-                                <div className="font-bold text-lg mb-2">Russian</div>
-                                {data.title_ru && (
-                                    <div><strong>Title:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.title_ru}}/>
-                                    </div>
-                                )}
-                                {data.text_ru && (
-                                    <div><strong>Text:</strong>
-                                        <div dangerouslySetInnerHTML={{__html: data.text_ru}}/>
-                                    </div>
-                                )}
-                            </div>
+                                );
+                            })}
                         </div>
-
                     </div>
                 </div>
 
                 {showModal && (
                     <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
                         <div className="bg-white p-6 rounded shadow-md w-96">
-                            <h2 className="text-lg font-bold mb-4">Remove hotel</h2>
+                            <h2 className="text-lg font-bold mb-4">Remove Hotel</h2>
                             <p className="mb-6">Are you sure you want to delete this hotel?</p>
                             <div className="flex justify-end space-x-4">
-                                <button
-                                    className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
-                                    onClick={() => setShowModal(false)}
-                                    disabled={isDeleting}
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600"
-                                    onClick={handleDelete}
-                                    disabled={isDeleting}
-                                >
+                                <button className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400" onClick={() => setShowModal(false)} disabled={isDeleting}>Cancel</button>
+                                <button className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600" onClick={handleDelete} disabled={isDeleting}>
                                     {isDeleting ? 'Deleting...' : 'Delete'}
                                 </button>
                             </div>

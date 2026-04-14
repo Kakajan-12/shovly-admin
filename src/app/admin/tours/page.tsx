@@ -1,41 +1,31 @@
 'use client'
-import React, {useEffect, useState} from "react";
-import {useRouter} from "next/navigation";
-import axios, {AxiosError} from "axios";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import axios, { AxiosError } from "axios";
 import Sidebar from "@/Components/Sidebar";
 import TokenTimer from "@/Components/TokenTimer";
 import Link from "next/link";
-import {EyeIcon, PlusCircleIcon} from "@heroicons/react/16/solid";
+import { EyeIcon, PlusCircleIcon } from "@heroicons/react/16/solid";
 import Image from "next/image";
 
 interface ToursItem {
-    id: number;
-    image: string;
-    popular: boolean;
-    title_tk: string;
-    title_en: string;
-    title_ru: string;
-    text_tk: string;
-    text_en: string;
-    text_ru: string;
-    destination_tk: string;
-    destination_en: string;
-    destination_ru: string;
-    duration_tk: string;
-    duration_en: string;
-    duration_ru: string;
-    lang_tk: string;
-    lang_en: string;
-    lang_ru: string;
-    price: number;
-    tour_type_id: number;
-    tour_cat_id: number;
-    location_id: number;
+    id: number; image: string; popular: boolean; price: number;
+    title_tk: string; title_en: string; title_ru: string;
+    title_ja: string; title_ko: string; title_zh: string; title_ar: string;
 }
 
-const Tours = () => {
-    const [tours, settours] = useState<ToursItem[]>([]);
+const LANG_BADGES = [
+    { key: 'tk', label: 'TK' },
+    { key: 'en', label: 'EN' },
+    { key: 'ru', label: 'RU' },
+    { key: 'ja', label: 'JA' },
+    { key: 'ko', label: 'KO' },
+    { key: 'zh', label: 'ZH' },
+    { key: 'ar', label: 'AR' },
+];
 
+const Tours = () => {
+    const [tours, setTours] = useState<ToursItem[]>([]);
     const [error, setError] = useState<string | null>(null);
     const router = useRouter();
 
@@ -43,106 +33,108 @@ const Tours = () => {
         const fetchTours = async () => {
             try {
                 const token = localStorage.getItem('auth_token');
-                if (!token) {
-                    router.push('/');
-                    return;
-                }
-
+                if (!token) { router.push('/'); return; }
                 const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/tours`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
+                    headers: { Authorization: `Bearer ${token}` },
                 });
-
-                settours(response.data);
+                setTours(response.data);
             } catch (err) {
                 const axiosError = err as AxiosError;
-                console.error(axiosError);
                 setError("Ошибка при получении данных");
-
-                if (axios.isAxiosError(axiosError) && axiosError.response?.status === 401) {
-                    router.push("/");
-                }
+                if (axios.isAxiosError(axiosError) && axiosError.response?.status === 401) router.push("/");
             }
         };
-
         fetchTours();
     }, [router]);
 
-    if (error) {
-        return <div>{error}</div>;
-    }
+    if (error) return <div>{error}</div>;
 
     return (
-        <div className="flex bg-gray-200">
-            <Sidebar/>
+        <div className="flex bg-gray-200 min-h-screen">
+            <Sidebar />
             <div className="flex-1 p-10 ml-62">
-                <TokenTimer/>
+                <TokenTimer />
                 <div className="mt-8">
-                    <div className="w-full flex justify-between">
-                        <h2 className="text-2xl font-bold mb-4">Tours</h2>
-                        <Link href="/admin/tours/add-tour"
-                              className="bg text-white h-fit py-2 px-8 rounded-md cursor-pointer flex items-center"><PlusCircleIcon
-                            className="size-6" color="#ffffff"/>
-                            <div className="ml-2">Add</div>
+                    <div className="w-full flex justify-between items-center mb-6">
+                        <h2 className="text-2xl font-bold">Tours</h2>
+                        <Link href="/admin/tours/add-tour" className="bg text-white py-2 px-6 rounded-md cursor-pointer flex items-center gap-2 hover:opacity-90 transition">
+                            <PlusCircleIcon className="size-5" color="#ffffff" />
+                            <span>Add Tour</span>
                         </Link>
                     </div>
-                    <table className="min-w-full bg-white border border-gray-200 rounded-lg">
-                        <thead>
-                        <tr>
-                            <th className="py-2 px-4 border-b-2 border-gray-200 text-left text-gray-600">Image</th>
-                            <th className="py-2 px-4 border-b-2 border-gray-200 text-left text-gray-600">Turkmen</th>
-                            <th className="py-2 px-4 border-b-2 border-gray-200 text-left text-gray-600">English</th>
-                            <th className="py-2 px-4 border-b-2 border-gray-200 text-left text-gray-600">Russian</th>
-                            <th className="py-2 px-4 border-b-2 border-gray-200 text-left text-gray-600">Popular</th>
-                            <th className="py-2 px-4 border-b-2 border-gray-200 text-left text-gray-600">View</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {tours.length === 0 ? (
-                            <tr>
-                                <td colSpan={5} className="text-center py-4">No tours available</td>
-                            </tr>
-                        ) : (
-                            tours.map(tour => (
-                                <tr key={tour.id}>
-                                    <td className="py-4 px-4 border-b border-gray-200">
-                                        <Image
-                                            src={`${process.env.NEXT_PUBLIC_API_URL}/${tour.image}`.replace(/\\/g, '/')}
-                                            alt={`News ${tour.id}`}
-                                            width={100}
-                                            height={100}
-                                        />
 
-                                    </td>
-                                    <td className="py-4 px-4 border-b border-gray-200">
-                                        <div dangerouslySetInnerHTML={{__html: tour.title_tk}}/>
-                                    </td>
-                                    <td className="py-4 px-4 border-b border-gray-200">
-                                        <div dangerouslySetInnerHTML={{__html: tour.title_en}}/>
-                                    </td>
-                                    <td className="py-4 px-4 border-b border-gray-200">
-                                        <div dangerouslySetInnerHTML={{__html: tour.title_ru}}/>
-                                    </td>
-                                    <td className="py-4 px-4 border-b border-gray-200">
-                                        <p>{Number(tour.popular) === 1 ? 'Yes' : 'No'}</p>
-                                    </td>
-                                    <td className="py-4 px-4 border-b border-gray-200">
-                                        <Link href={`/admin/tours/view-tour/${tour.id}`}
-                                              className="bg text-white py-2 px-8 rounded-md cursor-pointer flex w-32"><EyeIcon
-                                            color="#ffffff"/>
-                                            <div className="ml-2">View</div>
-                                        </Link>
-                                    </td>
+                    <div className="bg-white rounded-xl shadow overflow-hidden">
+                        <table className="min-w-full">
+                            <thead>
+                            <tr className="bg-gray-50 border-b border-gray-200">
+                                <th className="py-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Image</th>
+                                <th className="py-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Title (TK)</th>
+                                <th className="py-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Title (EN)</th>
+                                <th className="py-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Price</th>
+                                <th className="py-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Popular</th>
+                                <th className="py-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Languages</th>
+                                <th className="py-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                            {tours.length === 0 ? (
+                                <tr>
+                                    <td colSpan={7} className="text-center py-10 text-gray-400">No tours available</td>
                                 </tr>
-                            ))
-                        )}
-                        </tbody>
-                    </table>
+                            ) : (
+                                tours.map(tour => (
+                                    <tr key={tour.id} className="hover:bg-gray-50 transition">
+                                        <td className="py-3 px-4">
+                                            <Image
+                                                src={`${process.env.NEXT_PUBLIC_API_URL}/${tour.image}`.replace(/\\/g, '/')}
+                                                alt={`Tour ${tour.id}`}
+                                                width={80}
+                                                height={60}
+                                                className="rounded-lg object-cover w-20 h-14"
+                                            />
+                                        </td>
+                                        <td className="py-3 px-4 max-w-[160px]">
+                                            <div className="text-sm text-gray-800 line-clamp-2" dangerouslySetInnerHTML={{ __html: tour.title_tk }} />
+                                        </td>
+                                        <td className="py-3 px-4 max-w-[160px]">
+                                            <div className="text-sm text-gray-800 line-clamp-2" dangerouslySetInnerHTML={{ __html: tour.title_en }} />
+                                        </td>
+                                        <td className="py-3 px-4 text-sm text-gray-600 whitespace-nowrap">
+                                            {tour.price ? `$${tour.price}` : <span className="text-gray-400">On request</span>}
+                                        </td>
+                                        <td className="py-3 px-4">
+                                                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${Number(tour.popular) === 1 ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-400'}`}>
+                                                    {Number(tour.popular) === 1 ? '★ Popular' : 'Regular'}
+                                                </span>
+                                        </td>
+                                        <td className="py-3 px-4">
+                                            <div className="flex flex-wrap gap-1">
+                                                {LANG_BADGES.map(({ key, label }) => {
+                                                    const hasContent = !!tour[`title_${key}` as keyof ToursItem];
+                                                    return (
+                                                        <span key={key} className={`text-xs px-2 py-0.5 rounded-full font-medium ${hasContent ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-400'}`}>
+                                                                {label}
+                                                            </span>
+                                                    );
+                                                })}
+                                            </div>
+                                        </td>
+                                        <td className="py-3 px-4">
+                                            <Link href={`/admin/tours/view-tour/${tour.id}`} className="inline-flex items-center gap-1.5 bg text-white py-1.5 px-4 rounded-lg text-sm hover:opacity-90 transition">
+                                                <EyeIcon className="w-4 h-4" color="#ffffff" />
+                                                View
+                                            </Link>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
-    )
-}
+    );
+};
 
 export default Tours;
