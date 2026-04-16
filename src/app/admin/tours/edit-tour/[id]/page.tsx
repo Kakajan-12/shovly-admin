@@ -72,7 +72,10 @@ const EditTour = () => {
                 });
                 const raw = response.data;
                 if (!raw?.id) throw new Error("Данные не найдены");
-                setData({ ...EMPTY, ...raw, popular: Number(raw.popular) });
+                const cleaned = Object.fromEntries(
+                    Object.entries(raw).map(([k, v]) => [k, v === null ? '' : v])
+                );
+                setData({ ...EMPTY, ...cleaned, popular: Number(raw.popular) });
             } catch (err) {
                 console.error(err);
                 setError('Ошибка при загрузке');
@@ -95,8 +98,8 @@ const EditTour = () => {
 
             formData.append('popular', String(data.popular));
             formData.append('price', String(data.price));
-            formData.append('tour_type_id', String(data.tour_type_id));
-            formData.append('tour_cat_id', String(data.tour_cat_id));
+            formData.append('tour_type_id', data.tour_type_id ? String(data.tour_type_id) : '');
+            formData.append('tour_cat_id', data.tour_cat_id ? String(data.tour_cat_id) : '');
             formData.append('location_id', String(data.location_id));
             formData.append('image', imageFile ?? data.image);
 
@@ -116,6 +119,10 @@ const EditTour = () => {
             router.push(`/admin/tours/view-tour/${id}`);
         } catch (err) {
             console.error(err);
+            if (axios.isAxiosError(err) && err.response) {
+                console.error('Server error:', err.response.data);
+                console.error('Status:', err.response.status);
+            }
             setError('Ошибка при сохранении');
         }
     };
@@ -134,7 +141,8 @@ const EditTour = () => {
                         {data.image && (
                             <div className="mb-4">
                                 <label className="block font-semibold mb-2">Current image:</label>
-                                <Image src={`${process.env.NEXT_PUBLIC_API_URL}/${data.image.replace('\\', '/')}`} alt="Tour" width={200} height={200} className="w-64 rounded" />
+                                <Image src={`${process.env.NEXT_PUBLIC_API_URL}/${data.image.replace('\\', '/')}`}
+                                       alt="Tour" width={200} height={200} className="w-64 rounded"/>
                             </div>
                         )}
 
@@ -194,22 +202,56 @@ const EditTour = () => {
                                     <input key={`tab-${key}`} type="radio" name="tour_edit_tabs" className="tab"
                                            aria-label={label} defaultChecked={idx === 0}/>
                                     <div key={`content-${key}`} className="tab-content bg-base-100 border-base-300 p-6">
-                                        {(['title', 'text', 'destination', 'duration', 'lang'] as const).map((field) => (
-                                            <div key={field} className="mb-4">
-                                                <label className="block font-semibold mb-2 capitalize">{field}:</label>
-                                                <TipTapEditor
-                                                    content={data[`${field}_${key}` as keyof TourData] as string}
-                                                    onChange={(content) => handleChange(`${field}_${key}` as keyof TourData, content)}
+                                        <div className="mb-4">
+                                            <label className="block font-semibold mb-2 capitalize">Title:</label>
+                                            <TipTapEditor
+                                                content={data[`title_${key}` as keyof TourData] as string}
+                                                onChange={(content) => handleChange(`title_${key}` as keyof TourData, content)}
+                                            />
+                                        </div>
+                                        <div className="mb-4">
+                                            <label className="block font-semibold mb-2 capitalize">Text:</label>
+                                            <TipTapEditor
+                                                content={data[`text_${key}` as keyof TourData] as string}
+                                                onChange={(content) => handleChange(`text_${key}` as keyof TourData, content)}
+                                            />
+                                        </div>
+                                        <div className="mb-4">
+                                            <label className="block font-semibold mb-2 capitalize">Destination:</label>
+                                            <TipTapEditor
+                                                content={data[`destination_${key}` as keyof TourData] as string}
+                                                onChange={(content) => handleChange(`destination_${key}` as keyof TourData, content)}
+                                            />
+                                        </div>
+                                        <div className="flex w-full space-x-4">
+                                            <div className="mb-4 w-full">
+                                                <label className="block font-semibold mb-2 capitalize">Duration:</label>
+                                                <input
+                                                    value={data[`duration_${key}` as keyof TourData] as string}
+                                                    onChange={(e) => handleChange(`duration_${key}` as keyof TourData, e.target.value)}
+                                                    type="text"
+                                                    className="border border-gray-300 rounded p-2 w-full"
                                                 />
                                             </div>
-                                        ))}
+                                            <div className="mb-4 w-full">
+                                                <label
+                                                    className="block font-semibold mb-2 capitalize">Languages:</label>
+                                                <input
+                                                    value={data[`lang_${key}` as keyof TourData] as string}
+                                                    onChange={(e) => handleChange(`lang_${key}` as keyof TourData, e.target.value)}
+                                                    type="text"
+                                                    className="border border-gray-300 rounded p-2 w-full"
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
                                 </>
                             ))}
                         </div>
 
-                        <button type="submit" className="bg text-white px-4 py-2 rounded flex items-center hover:bg-blue-700">
-                            <DocumentIcon className="size-5 mr-2" /> Save
+                        <button type="submit"
+                                className="bg text-white px-4 py-2 rounded flex items-center hover:bg-blue-700">
+                            <DocumentIcon className="size-5 mr-2"/> Save
                         </button>
                     </form>
                 </div>
