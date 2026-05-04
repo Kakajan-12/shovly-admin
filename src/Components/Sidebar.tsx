@@ -1,3 +1,4 @@
+"use client"
 import React, { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { TfiLayoutSlider } from "react-icons/tfi";
@@ -6,7 +7,7 @@ import { PiReadCvLogo } from "react-icons/pi";
 import { GrGallery } from "react-icons/gr";
 import { IoLocationSharp } from "react-icons/io5";
 import { LuMails, LuCalendarDays  } from "react-icons/lu";
-import { FaPhoneSquareAlt} from "react-icons/fa";
+import {FaPhoneSquareAlt, FaQuestion} from "react-icons/fa";
 import { MdTour } from "react-icons/md";
 import { IoMdCheckmarkCircleOutline, IoIosCloseCircleOutline  } from "react-icons/io";
 import { TbCategoryFilled, TbHotelService  } from "react-icons/tb";
@@ -28,6 +29,7 @@ const menuGroups = [
         links: [
             { href: "/admin/blogs", label: "Blogs", icon: PiReadCvLogo},
             { href: "/admin/blogs-gallery", label: "Blogs Gallery", icon: GrGallery },
+            { href: "/admin/faq", label: "FAQ", icon: FaQuestion },
         ],
     },
     {
