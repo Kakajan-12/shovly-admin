@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Sidebar from '@/Components/Sidebar';
 import TokenTimer from '@/Components/TokenTimer';
@@ -115,16 +115,15 @@ const AddBlog = () => {
                         {isClient && (
                             <div className="tabs tabs-lift">
                                 {tabs.map((tab, idx) => (
-                                    <>
+                                    <Fragment key={idx}>
                                         <input
-                                            key={`tab-${idx}`}
                                             type="radio"
                                             name="blog_tabs"
                                             className="tab"
                                             aria-label={tab.label}
                                             defaultChecked={idx === 0}
                                         />
-                                        <div key={`content-${idx}`} className="tab-content bg-base-100 border-base-300 p-6">
+                                        <div className="tab-content bg-base-100 border-base-300 p-6">
                                             <div className="mb-4">
                                                 <label className="block text-gray-700 font-semibold mb-2">Title:</label>
                                                 <TipTapEditor content={tab.title} onChange={tab.setTitle} />
@@ -134,7 +133,7 @@ const AddBlog = () => {
                                                 <TipTapEditor content={tab.text} onChange={tab.setText} />
                                             </div>
                                         </div>
-                                    </>
+                                    </Fragment>
                                 ))}
                             </div>
                         )}
