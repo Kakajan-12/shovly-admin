@@ -3,7 +3,7 @@ module.exports = {
         remotePatterns: [
             {
                 protocol: 'https',
-                hostname: 'api.lucky-triptm.com',
+                hostname: 'api.silkroadshovly.com',
                 pathname: '/uploads/**',
             },
         ],
